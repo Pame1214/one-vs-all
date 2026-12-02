@@ -36,7 +36,13 @@ $('debugPanel').onclick=e=>{const a=e.target.dataset.action;if(!a||!debug)return
 const items={damage:['Dano +4',25],rate:['Cadência +10% base',25],capacity:['Carregador +5',25],reload:['Recarga -0,2s',25],heal:['Curar +35 HP',20]};
 function price(p,k){return Math.ceil(items[k][1]*Math.pow(1.25,p.up[k]));}
 function buy(i,k){if(!game||game.over||!Object.hasOwn(items,k))return;const p=game.players[i];if(p.hp<=0||(k==='heal'&&p.hp>=100)||(k==='reload'&&p.up.reload>=11))return;const cost=price(p,k);if(p.cash<cost)return;p.cash-=cost;p.up[k]++;if(k==='heal')p.hp=Math.min(100,p.hp+35);}
-const shop=$('shop');for(const k of Object.keys(items)){const b=document.createElement('button');b.dataset.item=k;b.onclick=()=>{if(role==='host')buy(0,k);else if(channel?.readyState==='open')channel.send(JSON.stringify({type:'buy',item:k}));};b.textContent=items[k][0]+' — }
-setInterval(()=>{const p=game?.players[role==='guest'?1:0];if(!p)return;for(const b of shop.querySelectorAll('button')){const k=b.dataset.item,c=price(p,k);b.textContent=items[k][0]+' — $'+c+' (Nv. '+p.up[k]+')';b.disabled=!connected||game.over||p.hp<=0||p.cash<c||(k==='heal'&&p.hp>=100)||(k==='reload'&&p.up.reload>=11);}},150);
-+items[k][1];b.disabled=true;shop.append(b);}
+const shop=$('shop');
+for(const k of Object.keys(items)){
+ const b=document.createElement('button');
+ b.dataset.item=k;
+ b.textContent=items[k][0]+' — $'+items[k][1];
+ b.disabled=true;
+ b.onclick=()=>{if(role==='host')buy(0,k);else if(channel?.readyState==='open')channel.send(JSON.stringify({type:'buy',item:k}));};
+ shop.append(b);
+}
 setInterval(()=>{const p=game?.players[role==='guest'?1:0];if(!p)return;for(const b of shop.querySelectorAll('button')){const k=b.dataset.item,c=price(p,k);b.textContent=items[k][0]+' — $'+c+' (Nv. '+p.up[k]+')';b.disabled=!connected||game.over||p.hp<=0||p.cash<c||(k==='heal'&&p.hp>=100)||(k==='reload'&&p.up.reload>=11);}},150);
